@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventaris Barang — SD Negeri 1 Raja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --navy: #10345c;
+    --navy-deep: #0a2444;
+    --gold: #c8962c;
+    --gold-light: #f3d98c;
+    --bg: #f3f1ea;
+    --card-bg: #ffffff;
+    --border: #e4e0d4;
+    --text: #1c2530;
+    --muted: #6b7280;
+    --danger: #b3261e;
+    --danger-bg: #fbe9e7;
+    --ok: #1e7d43;
+    --ok-bg: #e8f5ea;
+    --baik: #1e7d43;
+    --rr: #b8790f;
+    --rb: #b3261e;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', Roboto, Arial, sans-serif;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 100% 0%, rgba(200,150,44,0.06), transparent 45%),
+      radial-gradient(circle at 0% 100%, rgba(16,52,92,0.05), transparent 40%);
+    background-attachment: fixed;
+    color: var(--text);
+  }
+  h1, h2, h3 { font-family: 'Lora', Georgia, serif; letter-spacing: -0.01em; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  /* ---------- Topbar ---------- */
+  .topbar {
+    background: var(--card-bg);
+    border-bottom: 3px solid var(--navy);
+    box-shadow: 0 1px 0 var(--gold);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .brand-badge {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: linear-gradient(150deg, var(--navy), var(--navy-deep));
+    color: #fff; border: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-family: 'Lora', serif; font-size: 15px;
+    flex-shrink: 0; overflow: hidden;
+  }
+  .brand-badge img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .brand-title { font-weight: 700; font-size: 16px; color: var(--navy-deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); letter-spacing: 0.03em; text-transform: uppercase; }
+
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tab-btn {
+    border: none; background: transparent; padding: 9px 16px;
+    border-radius: 999px; cursor: pointer; font-size: 13.5px; color: var(--muted);
+    font-weight: 600; transition: background .15s, color .15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tab-btn:hover { background: #f1eee3; color: var(--navy-deep); }
+  .tab-btn.active { background: var(--navy); color: #fff; }
+
+  main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeSlide .35s ease; }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { .tab-panel.active { animation: none; } html { scroll-behavior: auto; } }
+
+  .panel-head { margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .panel-head h1 { margin: 0 0 4px 0; font-size: 23px; color: var(--navy-deep); }
+  .muted { color: var(--muted); font-size: 13px; }
+
+  /* ---------- Letterhead / identitas card ---------- */
+  .letterhead {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px 22px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(16,52,92,0.05);
+  }
+  .letterhead-logo {
+    width: 68px; height: 68px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(150deg, var(--navy), var(--navy-deep));
+    border: 3px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-family: 'Lora', serif; font-weight: 700; font-size: 20px; overflow: hidden;
+  }
+  .letterhead-logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .letterhead-text { flex: 1; min-width: 220px; }
+  .letterhead-text h2 { margin: 0 0 3px 0; font-size: 19px; color: var(--navy-deep); }
+  .letterhead-text .lh-addr { font-size: 13px; color: var(--muted); margin: 0; }
+  .letterhead-meta { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .letterhead-meta b { color: var(--text); }
+  .letterhead-rule { flex-basis: 100%; height: 0; border-top: 3px solid var(--navy); position: relative; margin-top: 4px; }
+  .letterhead-rule::after { content: ''; position: absolute; left: 0; top: 3px; width: 100%; border-top: 1px solid var(--gold); }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .stat-card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; text-align: center; transition: transform .15s, box-shadow .15s;
+  }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16,52,92,0.08); }
+  .stat-num { font-size: 30px; font-weight: 800; color: var(--navy); font-family: 'Lora', serif; }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; margin-bottom: 18px; transition: box-shadow .15s;
+  }
+  .card:hover { box-shadow: 0 6px 18px rgba(16,52,92,0.06); }
+  .card h3 { margin-top: 0; font-size: 15.5px; color: var(--navy-deep); }
+
+  .login-box {
+    max-width: 380px; margin: 60px auto; background: var(--card-bg);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 30px; text-align: center;
+    box-shadow: 0 10px 30px rgba(16,52,92,0.08);
+  }
+  .login-box h2 { color: var(--navy-deep); }
+  .login-box input { width: 100%; padding: 11px 12px; margin: 14px 0; border: 1px solid var(--border); border-radius: 9px; font-size: 14px; }
+  .login-box input:focus { border-color: var(--gold); }
+  .hidden { display: none !important; }
+
+  .btn { border: none; padding: 9px 16px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 13px; transition: transform .1s, background .15s; }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--navy); color: white; }
+  .btn-primary:hover { background: var(--navy-deep); }
+  .btn-gold { background: var(--gold); color: #3a2a05; }
+  .btn-gold:hover { background: #b3841f; }
+  .btn-ghost { background: #eef0e9; color: var(--text); }
+  .btn-ghost:hover { background: #e2e1d3; }
+  .btn-danger { background: var(--danger-bg); color: var(--danger); }
+  .btn-danger:hover { background: #f6d2ce; }
+
+  .err { color: var(--danger); font-size: 13px; min-height: 18px; }
+  .ok { color: var(--ok); font-size: 13px; min-height: 18px; }
+
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .form-grid label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 4px; font-weight: 600; }
+  .form-grid input, .form-grid select, .form-grid textarea { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; }
+  .form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { border-color: var(--gold); }
+  .form-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+  .form-actions input, .form-actions select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+
+  .table-wrap { overflow-x: auto; margin-top: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; white-space: nowrap; }
+  th { background: #f1eee3; color: var(--navy-deep); position: sticky; top: 0; }
+  tr:nth-child(even) { background: #fafaf6; }
+  tr:hover td { background: #f6f2e2; }
+
+  .badge { padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; color: white; display: inline-block; }
+  .badge-B { background: var(--baik); }
+  .badge-RR { background: var(--rr); }
+  .badge-RB { background: var(--rb); }
+
+  .column-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .column-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #fafaf6; }
+  .column-row { display: flex; align-items: center; gap: 8px; }
+  .column-row input[type="text"] { flex: 1; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; min-width: 120px; }
+  .column-row .col-handle { cursor: grab; color: var(--muted); user-select: none; }
+  .type-select { padding: 7px 8px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; min-width: 130px; }
+
+  .list-options-editor { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .option-chip { background: #eef2ff; color: #1d3fae; padding: 4px 10px; border-radius: 999px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .option-chip .chip-remove { cursor: pointer; font-weight: 700; color: var(--danger); }
+  .list-options-editor input { padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; width: 140px; }
+  .list-options-editor .btn { padding: 5px 10px; font-size: 12px; }
+  .type-note { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 6px; }
+
+  /* ---------- Admin sub-tabs ---------- */
+  .subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+  .subtab-btn {
+    border: 1px solid var(--border); background: var(--card-bg); padding: 8px 14px;
+    border-radius: 999px; cursor: pointer; font-size: 13px; color: var(--muted); font-weight: 600;
+  }
+  .subtab-btn:hover { background: #f1eee3; }
+  .subtab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .subtab-panel { display: none; }
+  .subtab-panel.active { display: block; animation: fadeSlide .3s ease; }
+
+  .backend-warning {
+    background: #fdecea; border: 1px solid var(--danger); color: #7a1f1a;
+    padding: 12px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; line-height: 1.5;
+  }
+  .backend-warning code { background: #fff; padding: 1px 6px; border-radius: 4px; }
+  .save-hint { font-size: 12px; color: var(--ok); min-height: 16px; }
+
+  .logo-upload-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .logo-preview {
+    width: 76px; height: 76px; border-radius: 50%; border: 2px dashed var(--border);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    background: #fafaf6; color: var(--muted); font-size: 11px; text-align: center; flex-shrink: 0;
+  }
+  .logo-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+  .print-head { text-align: center; margin-bottom: 16px; }
+  .print-head-row { display: flex; align-items: center; gap: 14px; justify-content: center; }
+  .print-head-row img { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
+  .print-head h2 { margin: 4px 0 0 0; }
+  .print-head p { margin: 2px 0; color: var(--muted); font-size: 13px; }
+  .print-head-rule { border: none; border-top: 3px solid var(--navy); position: relative; margin: 10px 0 14px 0; }
+  .print-head-rule::after { content: ''; position: absolute; left: 0; top: 3px; width: 100%; border-top: 1px solid var(--gold); }
+  .print-title { font-weight: 700; font-size: 16px; margin-top: 8px !important; text-transform: uppercase; letter-spacing: 0.04em; color: var(--navy-deep) !important; }
+
+  .print-foot { display: none; margin-top: 40px; }
+  .print-foot-grid { display: flex; justify-content: space-between; font-size: 13px; }
+  .print-foot-col { text-align: center; width: 240px; }
+  .print-foot-col .sig-space { height: 64px; }
+  .print-foot-col .sig-name { font-weight: 700; text-decoration: underline; }
+
+  .footer { text-align: center; padding: 22px; color: var(--muted); font-size: 12px; }
+
+  .config-banner {
+    background: #fdf3d9; border-bottom: 1px solid var(--gold); color: #6b4c05;
+    padding: 10px 16px; font-size: 13px; text-align: center;
+  }
+  .config-banner code { background: #fff; padding: 1px 6px; border-radius: 4px; }
+
+  @media print {
+    @page { size: landscape; margin: 10mm; }
+    .topbar, .footer, .panel-head button, .form-actions, #laporan-login, .config-banner, #kolomCetakCard { display: none !important; }
+    main { padding: 0; }
+    .print-head { display: block !important; }
+    .print-foot.show-print { display: block !important; }
+    body { background: white; }
+    /* Perkecil tabel supaya kolom yang dipilih muat dalam satu lembar lebar (lanskap) */
+    .table-wrap { overflow: visible; }
+    table { font-size: 10.5px; width: 100%; table-layout: auto; }
+    th, td { padding: 4px 6px; white-space: normal; word-break: break-word; }
+    .badge { font-size: 9px; padding: 1px 7px; }
+    .col-hidden-print { display: none !important; }
+  }
+
+  /* ---------- Pilih kolom cetak (Laporan) ---------- */
+  .colcheck-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .colcheck-item {
+    display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600;
+    color: var(--text); border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 12px; background: #fafaf6; cursor: pointer; user-select: none;
+  }
+  .colcheck-item input { cursor: pointer; }
+
+  @media (max-width: 640px) {
+    .brand-title { max-width: 40vw; font-size: 14px; }
+    .tab-btn { padding: 8px 11px; font-size: 12.5px; }
+    main { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+
+  <!--
+    ==========================================================================
+    KONFIGURASI WAJIB SEBELUM DIPAKAI:
+    Ganti nilai API_URL di bagian <script> paling bawah dengan URL Web App
+    hasil deploy Apps Script Anda (diakhiri "/exec").
+    ==========================================================================
+  -->
+  <div class="config-banner" id="configBanner">
+    ⚠️ Aplikasi belum terhubung ke backend. Edit <code>API_URL</code> di file <code>index.html</code> (baris paling bawah) dengan URL Web App Apps Script Anda.
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge" id="brandBadge">SD</div>
+      <div>
+        <div class="brand-title" id="brandTitle">Inventaris Barang</div>
+        <div class="brand-sub" id="brandSub">SD Negeri 1 Raja</div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="dashboard">📊 Dasbor</button>
+      <button class="tab-btn" data-tab="operator">🖊️ Operator</button>
+      <button class="tab-btn" data-tab="admin">⚙️ Admin</button>
+      <button class="tab-btn" data-tab="laporan">🖨️ Laporan</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ======================= DASBOR (PUBLIK) ======================= -->
+    <section id="tab-dashboard" class="tab-panel active">
+
+      <div class="letterhead" id="sekolahIdentityCard">
+        <div class="letterhead-logo" id="lhLogo">SD</div>
+        <div class="letterhead-text">
+          <h2 id="lhNama">SD Negeri 1 Raja</h2>
+          <p class="lh-addr" id="lhAlamat">Data alamat belum diisi. Lengkapi di menu Admin ▸ Identitas Sekolah.</p>
+          <div class="letterhead-meta" id="lhMeta"></div>
+        </div>
+      </div>
+
+      <div class="panel-head">
+        <h1>Dasbor Inventaris</h1>
+        <p class="muted">Ringkasan kondisi barang berdasarkan klasifikasi dan jenis. Halaman ini bersifat publik.</p>
+        <button class="btn btn-ghost" onclick="loadDashboard()">🔄 Muat Ulang</button>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num" id="statTotalItem">-</div><div class="stat-label">Jenis/Item Tercatat</div></div>
+        <div class="stat-card"><div class="stat-num" id="statTotalUnit">-</div><div class="stat-label">Total Unit Barang</div></div>
+        <div class="stat-card"><div class="stat-num" id="statKondisiBaik">-</div><div class="stat-label">Unit Kondisi Baik</div></div>
+        <div class="stat-card"><div class="stat-num" id="statKondisiRusak">-</div><div class="stat-label">Unit Rusak (RR+RB)</div></div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="card"><h3>Berdasarkan Klasifikasi Barang</h3><canvas id="chartKategori" height="220"></canvas></div>
+        <div class="card"><h3>Berdasarkan Jenis Barang</h3><canvas id="chartJenis" height="220"></canvas></div>
+        <div class="card"><h3>Berdasarkan Kondisi Barang</h3><canvas id="chartKondisi" height="220"></canvas></div>
+        <div class="card"><h3>Berdasarkan Lokasi/Ruangan</h3><canvas id="chartLokasi" height="220"></canvas></div>
+      </div>
+    </section>
+
+    <!-- ======================= OPERATOR (PRIVAT) ======================= -->
+    <section id="tab-operator" class="tab-panel">
+      <div id="operator-login" class="login-box">
+        <h2>🔒 Login Operator</h2>
+        <p class="muted">Masukkan password operator untuk menginput data barang.</p>
+        <input type="password" id="operatorPassword" placeholder="Password Operator" onkeydown="if(event.key==='Enter')doLogin('operator')">
+        <button class="btn btn-primary" onclick="doLogin('operator')">Masuk</button>
+        <p class="err" id="operatorLoginErr"></p>
+      </div>
+
+      <div id="operator-content" class="hidden">
+        <div class="panel-head">
+          <h1>Input Data Barang</h1>
+          <button class="btn btn-ghost" onclick="logoutRole('operator')">Keluar</button>
+        </div>
+        <div class="card">
+          <h3 id="opFormTitle">Tambah Barang Baru</h3>
+          <form id="opForm" class="form-grid"></form>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="submitOperatorForm()">💾 Simpan</button>
+            <button class="btn btn-ghost hidden" id="opCancelEdit" onclick="cancelOperatorEdit()">Batal Edit</button>
+          </div>
+          <p class="err" id="opFormErr"></p>
+        </div>
+        <div class="card">
+          <h3>Daftar Barang</h3>
+          <div class="form-actions">
+            <select id="opFilterColumn" onchange="renderOperatorTable()">
+              <option value="">Semua Kolom</option>
+            </select>
+            <input type="text" id="opFilterText" placeholder="🔍 Cari barang..." oninput="renderOperatorTable()" style="min-width:220px; flex:1;">
+            <button class="btn btn-ghost" onclick="resetOperatorFilter()">Reset</button>
+            <span class="muted" id="opFilterCount"></span>
+          </div>
+          <div class="table-wrap"><table id="opTable"><thead></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= ADMIN (PRIVAT) ======================= -->
+    <section id="tab-admin" class="tab-panel">
+      <div id="admin-login" class="login-box">
+        <h2>🔒 Login Admin</h2>
+        <p class="muted">Masukkan password admin untuk mengelola identitas sekolah, data guru, dan struktur tabel.</p>
+        <input type="password" id="adminPassword" placeholder="Password Admin" onkeydown="if(event.key==='Enter')doLogin('admin')">
+        <button class="btn btn-primary" onclick="doLogin('admin')">Masuk</button>
+        <p class="err" id="adminLoginErr"></p>
+      </div>
+
+      <div id="admin-content" class="hidden">
+        <div class="panel-head">
+          <h1>Panel Admin</h1>
+          <button class="btn btn-ghost" onclick="logoutRole('admin')">Keluar</button>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab-btn active" data-sub="identitas" onclick="switchAdminSub('identitas')">🏫 Identitas Sekolah</button>
+          <button class="subtab-btn" data-sub="guru" onclick="switchAdminSub('guru')">👩‍🏫 Data Guru &amp; Pegawai</button>
+          <button class="subtab-btn" data-sub="kolom" onclick="switchAdminSub('kolom')">🧩 Struktur Kolom</button>
+          <button class="subtab-btn" data-sub="keamanan" onclick="switchAdminSub('keamanan')">🔑 Keamanan</button>
+          <button class="subtab-btn" data-sub="data" onclick="switchAdminSub('data')">📋 Data Mentah</button>
+        </div>
+
+        <!-- ---- Sub: Identitas Sekolah ---- -->
+        <div id="adminsub-identitas" class="subtab-panel active">
+          <div class="card">
+            <h3>Logo Sekolah</h3>
+            <p class="muted">Unggah gambar logo sekolah (disarankan bentuk persegi, ukuran kecil di bawah 300KB agar cepat dimuat).</p>
+            <div class="logo-upload-row">
+              <div class="logo-preview" id="logoPreview">Belum ada logo</div>
+              <div>
+                <input type="file" id="logoFileInput" accept="image/*" onchange="onLogoFileChange(event)">
+                <div class="muted" style="margin-top:6px;">Logo tampil di header, dasbor, dan kop laporan cetak.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Identitas Sekolah</h3>
+            <div class="form-grid" id="identitasSekolahForm">
+              <label>Nama Sekolah <input type="text" id="id_sekolah_nama"></label>
+              <label>NPSN <input type="text" id="id_sekolah_npsn"></label>
+              <label>Alamat <input type="text" id="id_sekolah_alamat"></label>
+              <label>Desa/Kelurahan <input type="text" id="id_sekolah_desa"></label>
+              <label>Kecamatan <input type="text" id="id_sekolah_kecamatan"></label>
+              <label>Kabupaten/Kota <input type="text" id="id_sekolah_kabupaten"></label>
+              <label>Provinsi <input type="text" id="id_sekolah_provinsi"></label>
+              <label>Kode Pos <input type="text" id="id_sekolah_kodepos"></label>
+              <label>Telepon <input type="text" id="id_sekolah_telepon"></label>
+              <label>Email <input type="email" id="id_sekolah_email"></label>
+              <label>Website <input type="text" id="id_sekolah_website"></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Data Kepala Sekolah</h3>
+            <div class="form-grid">
+              <label>Nama Kepala Sekolah <input type="text" id="id_kepsek_nama"></label>
+              <label>NIP <input type="text" id="id_kepsek_nip"></label>
+              <label>Pangkat/Golongan <input type="text" id="id_kepsek_pangkat"></label>
+              <label>No. SK Pengangkatan <input type="text" id="id_kepsek_nosk"></label>
+              <label>TMT (Terhitung Mulai Tanggal) <input type="date" id="id_kepsek_tmt"></label>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" onclick="saveIdentitas()">💾 Simpan Identitas &amp; Kepala Sekolah</button>
+            </div>
+            <p class="ok" id="identitasSaveOk"></p>
+          </div>
+        </div>
+
+        <!-- ---- Sub: Data Guru & Pegawai ---- -->
+        <div id="adminsub-guru" class="subtab-panel">
+          <div class="card">
+            <h3 id="guruFormTitle">Tambah Guru/Pegawai</h3>
+            <form id="guruForm" class="form-grid"></form>
+            <div class="form-actions">
+              <button class="btn btn-primary" onclick="submitGuruForm()">💾 Simpan</button>
+              <button class="btn btn-ghost hidden" id="guruCancelEdit" onclick="cancelGuruEdit()">Batal Edit</button>
+            </div>
+            <p class="err" id="guruFormErr"></p>
+          </div>
+          <div class="card">
+            <h3>Daftar Guru &amp; Pegawai</h3>
+            <p class="muted">Nama pada daftar ini otomatis muncul sebagai menu pilihan "Penanggung Jawab" di form Operator.</p>
+            <div class="table-wrap"><table id="guruTable"><thead></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+
+        <!-- ---- Sub: Struktur Kolom ---- -->
+        <div id="adminsub-kolom" class="subtab-panel">
+          <div class="card">
+            <h3>Kelola Kolom Tabel Inventaris</h3>
+            <p class="muted">Tambah, ubah nama, hapus, atur ulang urutan, dan tentukan tipe isian (Teks/Paragraf/Number/Menu List/Tanggal/Ya-Tidak/Menu Guru) untuk tiap kolom.</p>
+            <div id="adminColumnList" class="column-list"></div>
+            <div class="form-actions">
+              <input type="text" id="newColumnName" placeholder="Nama kolom baru...">
+              <button class="btn btn-primary" onclick="addColumn()">+ Tambah Kolom</button>
+              <button class="btn btn-gold" onclick="saveColumnOrder()">💾 Simpan Perubahan Nama/Urutan</button>
+              <span class="save-hint" id="adminColSaveHint"></span>
+            </div>
+            <p class="muted">Perubahan tipe isian, pilihan menu, dan urutan kolom otomatis tersimpan ke Google Sheet setiap kali diubah.</p>
+            <p class="err" id="adminColErr"></p>
+          </div>
+        </div>
+
+        <!-- ---- Sub: Keamanan ---- -->
+        <div id="adminsub-keamanan" class="subtab-panel">
+          <div class="card">
+            <h3>Ubah Password Login</h3>
+            <div class="form-actions">
+              <select id="pwRoleSelect">
+                <option value="operator">Operator</option>
+                <option value="admin">Admin</option>
+                <option value="laporan">Laporan</option>
+              </select>
+              <input type="password" id="newRolePassword" placeholder="Password baru">
+              <button class="btn btn-primary" onclick="changeRolePassword()">Ubah Password</button>
+            </div>
+            <p class="ok" id="adminPwOk"></p>
+          </div>
+        </div>
+
+        <!-- ---- Sub: Data Mentah ---- -->
+        <div id="adminsub-data" class="subtab-panel">
+          <div class="card">
+            <h3>Seluruh Data Inventaris (Tabel Mentah)</h3>
+            <div class="table-wrap"><table id="adminTable"><thead></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================= LAPORAN (PRIVAT) ======================= -->
+    <section id="tab-laporan" class="tab-panel">
+      <div id="laporan-login" class="login-box">
+        <h2>🔒 Login Laporan</h2>
+        <p class="muted">Masukkan password untuk membuat laporan data inventaris.</p>
+        <input type="password" id="laporanPassword" placeholder="Password Laporan" onkeydown="if(event.key==='Enter')doLogin('laporan')">
+        <button class="btn btn-primary" onclick="doLogin('laporan')">Masuk</button>
+        <p class="err" id="laporanLoginErr"></p>
+      </div>
+
+      <div id="laporan-content" class="hidden">
+        <div class="panel-head">
+          <h1>Buat Laporan</h1>
+          <button class="btn btn-ghost" onclick="logoutRole('laporan')">Keluar</button>
+        </div>
+
+        <div class="card">
+          <div class="form-actions">
+            <select id="jenisLaporan" onchange="onJenisLaporanChange()">
+              <option value="keseluruhan">Data Inventaris Keseluruhan</option>
+              <option value="klasifikasi">Berdasarkan Klasifikasi Barang</option>
+              <option value="jenis">Berdasarkan Jenis Barang</option>
+              <option value="tempat">Berdasarkan Tempat/Ruang</option>
+            </select>
+            <select id="filterValueSelect" class="hidden"></select>
+            <button class="btn btn-primary" onclick="buatLaporan()">Tampilkan</button>
+            <button class="btn btn-gold" onclick="cetakLaporan()">🖨️ Cetak / Simpan PDF</button>
+            <button class="btn btn-ghost" onclick="exportExcel()">📊 Export Excel</button>
+            <button class="btn btn-ghost" onclick="exportCSV()">⬇️ Unduh CSV</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="kolomCetakCard">
+          <h3>🧩 Pilih Kolom untuk Dicetak/Export</h3>
+          <p class="muted">Kurangi kolom yang ditampilkan agar tabel muat pas dalam satu lembar. Baik cetak/PDF maupun Excel otomatis diatur ke halaman lanskap (landscape) dan hanya menyertakan kolom yang dicentang.</p>
+          <div class="form-actions">
+            <button class="btn btn-ghost" onclick="pilihSemuaKolomCetak(true)">✅ Pilih Semua</button>
+            <button class="btn btn-ghost" onclick="pilihSemuaKolomCetak(false)">Kosongkan</button>
+          </div>
+          <div id="kolomCetakList" class="colcheck-list"></div>
+        </div>
+
+        <div class="card" id="laporanArea">
+          <div id="laporanPrintHead" class="print-head hidden">
+            <div class="print-head-row">
+              <img id="printLogo" class="hidden">
+              <div>
+                <h2 id="printNamaSekolah">SD Negeri 1 Raja</h2>
+                <p id="printAlamatSekolah"></p>
+                <p id="printNpsnSekolah"></p>
+              </div>
+            </div>
+            <hr class="print-head-rule">
+            <p class="print-title">Laporan Inventaris Barang</p>
+            <p id="laporanPrintSub"></p>
+          </div>
+          <div class="table-wrap"><table id="laporanTable"><thead></thead><tbody></tbody></table></div>
+          <div id="laporanPrintFoot" class="print-foot">
+            <div class="print-foot-grid">
+              <div class="print-foot-col">
+                <p>Mengetahui,</p>
+                <p>Kepala Sekolah</p>
+                <div class="sig-space"></div>
+                <p class="sig-name" id="printKepsekNama">(.....................)</p>
+                <p id="printKepsekNip"></p>
+              </div>
+              <div class="print-foot-col">
+                <p id="printFootPlaceDate">&nbsp;</p>
+                <p>Petugas/Operator</p>
+                <div class="sig-space"></div>
+                <p class="sig-name">(.....................)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer" id="appFooter">Aplikasi Inventaris Barang &mdash; SD Negeri 1 Raja</footer>
+
+<script>
+  /* =====================================================================
+     GANTI URL DI BAWAH INI dengan URL Web App hasil deploy Apps Script
+     Anda. Contoh: https://script.google.com/macros/s/AKfycb.../exec
+     ===================================================================== */
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyUPSupPprKbVlqrTcVjhqTK3W74mLtzvXWe89U9gaMHCcLI_vbVXbTlj2AwjycJ6Ozvg/exec';
+
+  if (!API_URL || API_URL.indexOf('GANTI_DENGAN') !== -1) {
+    // banner peringatan tetap tampil (lihat #configBanner di HTML)
+  } else {
+    document.getElementById('configBanner').classList.add('hidden');
+  }
+
+  /* ============================ API HELPER ============================ */
+  async function apiGet(action, params) {
+    const qs = new URLSearchParams(Object.assign({ action: action }, params || {}));
+    const res = await fetch(API_URL + '?' + qs.toString());
+    const json = await res.json();
+    if (!json.success) throw new Error(json.error || 'Terjadi kesalahan.');
+    return json.data;
+  }
+
+  async function apiPost(action, payload) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      // text/plain dipakai supaya browser TIDAK mengirim CORS preflight
+      // (Apps Script Web App tidak mendukung method OPTIONS)
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: action, payload: payload || {} })
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.error || 'Terjadi kesalahan.');
+    return json.data;
+  }
+
+  /* ============================ STATE ============================ */
+  const tokens = {
+    operator: sessionStorage.getItem('tok_operator') || null,
+    admin: sessionStorage.getItem('tok_admin') || null,
+    laporan: sessionStorage.getItem('tok_laporan') || null
+  };
+  let opHeaders = [];
+  let opColumnTypes = {};
+  let opEditingRow = null;
+  let charts = {};
+  let adminColumnConfig = [];
+  let identitas = {};
+  let pendingLogoBase64 = null;
+  let guruNamesList = [];
+  let guruHeaders = [];
+  let guruItems = [];
+  let guruEditingRow = null;
+
+  const TYPE_LABELS = {
+    teks: 'Teks', paragraf: 'Paragraf', number: 'Number',
+    list: 'Menu List', tanggal: 'Tanggal', yatidak: 'Ya/Tidak',
+    guru: 'Menu Guru (Otomatis)'
+  };
+
+  /* ============================ TABS ============================ */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+    if (name === 'dashboard') loadDashboard();
+    if (name === 'operator' && tokens.operator) loadOperatorData();
+    if (name === 'admin' && tokens.admin) loadAdminData();
+    if (name === 'laporan' && tokens.laporan) onJenisLaporanChange();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    ['operator', 'admin', 'laporan'].forEach(role => { if (tokens[role]) showLoggedIn(role); });
+    loadIdentitas();
+    loadDashboard();
+  });
+
+  window.addEventListener('afterprint', () => {
+    document.getElementById('laporanPrintHead').classList.add('hidden');
+    document.getElementById('laporanPrintFoot').classList.remove('show-print');
+  });
+
+  /* ============================ IDENTITAS SEKOLAH ============================ */
+  async function loadIdentitas() {
+    try {
+      identitas = await apiGet('getIdentitas');
+      applyIdentitas();
+    } catch (err) { console.error(err); }
+  }
+
+  function applyIdentitas() {
+    const nama = identitas.sekolah_nama || 'SD Negeri 1 Raja';
+    document.title = 'Inventaris Barang — ' + nama;
+    document.getElementById('brandTitle').textContent = 'Inventaris Barang';
+    document.getElementById('brandSub').textContent = nama;
+    document.getElementById('lhNama').textContent = nama;
+    document.getElementById('appFooter').innerHTML = 'Aplikasi Inventaris Barang &mdash; ' + nama;
+
+    const initials = nama.split(/\s+/).filter(w => /^[A-Za-z]/.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'SD';
+    const badgeEl = document.getElementById('brandBadge');
+    const lhLogoEl = document.getElementById('lhLogo');
+    if (identitas.sekolah_logo) {
+      badgeEl.innerHTML = `<img src="${identitas.sekolah_logo}" alt="Logo sekolah">`;
+      lhLogoEl.innerHTML = `<img src="${identitas.sekolah_logo}" alt="Logo sekolah">`;
+    } else {
+      badgeEl.textContent = initials;
+      lhLogoEl.textContent = initials;
+    }
+
+    const alamatParts = [identitas.sekolah_alamat, identitas.sekolah_desa, identitas.sekolah_kecamatan, identitas.sekolah_kabupaten, identitas.sekolah_provinsi, identitas.sekolah_kodepos].filter(Boolean);
+    document.getElementById('lhAlamat').textContent = alamatParts.length
+      ? alamatParts.join(', ')
+      : 'Data alamat belum diisi. Lengkapi di menu Admin ▸ Identitas Sekolah.';
+
+    const metaEl = document.getElementById('lhMeta');
+    metaEl.innerHTML = '';
+    const metaItems = [];
+    if (identitas.sekolah_npsn) metaItems.push(`NPSN: <b>${identitas.sekolah_npsn}</b>`);
+    if (identitas.sekolah_telepon) metaItems.push(`Telp: <b>${identitas.sekolah_telepon}</b>`);
+    if (identitas.kepsek_nama) metaItems.push(`Kepala Sekolah: <b>${identitas.kepsek_nama}</b>`);
+    metaEl.innerHTML = metaItems.map(m => `<span>${m}</span>`).join('');
+
+    // Kop laporan cetak
+    document.getElementById('printNamaSekolah').textContent = nama;
+    document.getElementById('printAlamatSekolah').textContent = alamatParts.join(', ');
+    document.getElementById('printNpsnSekolah').textContent = identitas.sekolah_npsn ? 'NPSN: ' + identitas.sekolah_npsn : '';
+    const printLogo = document.getElementById('printLogo');
+    if (identitas.sekolah_logo) { printLogo.src = identitas.sekolah_logo; printLogo.classList.remove('hidden'); }
+    else { printLogo.classList.add('hidden'); }
+    document.getElementById('printKepsekNama').textContent = identitas.kepsek_nama ? identitas.kepsek_nama : '(.....................)';
+    document.getElementById('printKepsekNip').textContent = identitas.kepsek_nip ? 'NIP. ' + identitas.kepsek_nip : '';
+  }
+
+  function fillIdentitasForm() {
+    ['sekolah_nama','sekolah_npsn','sekolah_alamat','sekolah_desa','sekolah_kecamatan','sekolah_kabupaten',
+     'sekolah_provinsi','sekolah_kodepos','sekolah_telepon','sekolah_email','sekolah_website',
+     'kepsek_nama','kepsek_nip','kepsek_pangkat','kepsek_nosk','kepsek_tmt'].forEach(key => {
+      const el = document.getElementById('id_' + key);
+      if (el) el.value = identitas[key] || '';
+    });
+    pendingLogoBase64 = null;
+    const preview = document.getElementById('logoPreview');
+    if (identitas.sekolah_logo) preview.innerHTML = `<img src="${identitas.sekolah_logo}" alt="Logo">`;
+    else preview.textContent = 'Belum ada logo';
+  }
+
+  // Google Sheets membatasi satu sel maksimal 50.000 karakter, jadi logo
+  // dikompres & diperkecil dulu di browser sebelum dikirim ke server —
+  // supaya penyimpanan ke Google Sheet tidak gagal karena data terlalu besar.
+  const LOGO_MAX_DIMENSION = 220;
+
+  function onLogoFileChange(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > h && w > LOGO_MAX_DIMENSION) { h = Math.round(h * LOGO_MAX_DIMENSION / w); w = LOGO_MAX_DIMENSION; }
+        else if (h > LOGO_MAX_DIMENSION) { w = Math.round(w * LOGO_MAX_DIMENSION / h); h = LOGO_MAX_DIMENSION; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        pendingLogoBase64 = canvas.toDataURL('image/jpeg', 0.82);
+        document.getElementById('logoPreview').innerHTML = `<img src="${pendingLogoBase64}" alt="Logo">`;
+        document.getElementById('identitasSaveOk').textContent = '';
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function saveIdentitas() {
+    const okEl = document.getElementById('identitasSaveOk');
+    okEl.textContent = ''; okEl.classList.remove('err'); okEl.classList.add('ok');
+    const payload = {};
+    ['sekolah_nama','sekolah_npsn','sekolah_alamat','sekolah_desa','sekolah_kecamatan','sekolah_kabupaten',
+     'sekolah_provinsi','sekolah_kodepos','sekolah_telepon','sekolah_email','sekolah_website',
+     'kepsek_nama','kepsek_nip','kepsek_pangkat','kepsek_nosk','kepsek_tmt'].forEach(key => {
+      const el = document.getElementById('id_' + key);
+      if (el) payload[key] = el.value;
+    });
+    payload.sekolah_logo = pendingLogoBase64 !== null ? pendingLogoBase64 : (identitas.sekolah_logo || '');
+    try {
+      await apiPost('adminSaveIdentitas', { token: tokens.admin, identitas: payload });
+      okEl.textContent = '✅ Tersimpan ke Google Sheet (sheet "Pengaturan").';
+      identitas = await apiGet('getIdentitas');
+      applyIdentitas();
+      fillIdentitasForm();
+      clearBackendWarning('adminsub-identitas');
+    } catch (err) {
+      // Jangan langsung logout admin hanya karena penyimpanan identitas gagal
+      // (mis. logo masih terlalu besar, atau backend belum di-deploy ulang) —
+      // tampilkan pesannya supaya jelas apa yang harus diperbaiki.
+      okEl.classList.remove('ok'); okEl.classList.add('err');
+      if (isAuthError(err)) { handleAuthError('admin', err); }
+      else { okEl.textContent = '❌ Gagal menyimpan: ' + err.message; }
+    }
+  }
+
+  /** Deteksi apakah error benar-benar soal sesi/akses login, bukan error lain. */
+  function isAuthError(err) {
+    const m = String(err && err.message || err || '').toLowerCase();
+    return m.indexOf('akses ditolak') !== -1 || m.indexOf('login ulang') !== -1;
+  }
+
+  /* ============================ LOGIN / LOGOUT ============================ */
+  async function doLogin(role) {
+    const pwField = document.getElementById(role + 'Password');
+    const errField = document.getElementById(role + 'LoginErr');
+    errField.textContent = '';
+    try {
+      const token = await apiPost('login', { role: role, password: pwField.value });
+      if (!token) { errField.textContent = 'Password salah. Coba lagi.'; return; }
+      tokens[role] = token;
+      sessionStorage.setItem('tok_' + role, token);
+      pwField.value = '';
+      showLoggedIn(role);
+      if (role === 'operator') loadOperatorData();
+      if (role === 'admin') loadAdminData();
+      if (role === 'laporan') onJenisLaporanChange();
+    } catch (err) {
+      errField.textContent = 'Terjadi kesalahan: ' + err.message;
+    }
+  }
+
+  function showLoggedIn(role) {
+    document.getElementById(role + '-login').classList.add('hidden');
+    document.getElementById(role + '-content').classList.remove('hidden');
+  }
+
+  function logoutRole(role) {
+    apiPost('logout', { token: tokens[role] }).catch(() => {});
+    tokens[role] = null;
+    sessionStorage.removeItem('tok_' + role);
+    document.getElementById(role + '-login').classList.remove('hidden');
+    document.getElementById(role + '-content').classList.add('hidden');
+  }
+
+  function handleAuthError(role, err) {
+    alert('Sesi berakhir atau akses ditolak: ' + err.message + '\nSilakan login ulang.');
+    logoutRole(role);
+  }
+
+  /* ============================ DASBOR ============================ */
+  async function loadDashboard() {
+    try {
+      const data = await apiGet('getDashboardData');
+      renderDashboard(data);
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  function animateNumber(el, target) {
+    target = Number(target) || 0;
+    const start = 0;
+    const duration = 500;
+    const startTime = performance.now();
+    function step(now) {
+      const progress = Math.min(1, (now - startTime) / duration);
+      el.textContent = Math.round(start + (target - start) * progress);
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function renderDashboard(data) {
+    animateNumber(document.getElementById('statTotalItem'), data.totalItem);
+    animateNumber(document.getElementById('statTotalUnit'), data.totalUnit);
+
+    const kondisi = data.byKondisi || {};
+    let baik = 0, rusak = 0;
+    Object.keys(kondisi).forEach(k => {
+      const low = k.toLowerCase();
+      if (low.startsWith('b') && !low.startsWith('rb')) baik += kondisi[k];
+      else rusak += kondisi[k];
+    });
+    animateNumber(document.getElementById('statKondisiBaik'), baik);
+    animateNumber(document.getElementById('statKondisiRusak'), rusak);
+
+    drawChart('chartKategori', 'bar', data.byKategori, '#10345c');
+    drawChart('chartJenis', 'bar', data.byJenis, '#c8962c');
+    drawChart('chartKondisi', 'doughnut', data.byKondisi, null);
+    drawChart('chartLokasi', 'bar', data.byLokasi, '#1e7d43');
+  }
+
+  function drawChart(canvasId, type, dataObj, color) {
+    const ctx = document.getElementById(canvasId).getContext('2d');
+    const labels = Object.keys(dataObj);
+    const values = Object.values(dataObj);
+    if (charts[canvasId]) charts[canvasId].destroy();
+    const palette = ['#10345c', '#c8962c', '#1e7d43', '#b3261e', '#6d4aa8', '#0e7c86', '#a83e6c', '#4c6b1f'];
+    charts[canvasId] = new Chart(ctx, {
+      type: type,
+      data: {
+        labels: labels.length ? labels : ['Belum ada data'],
+        datasets: [{ data: values.length ? values : [1], backgroundColor: type === 'bar' ? color : palette, borderRadius: type === 'bar' ? 6 : 0 }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: type !== 'bar', position: 'bottom' } },
+        scales: type === 'bar' ? { y: { beginAtZero: true, ticks: { precision: 0 } } } : {}
+      }
+    });
+  }
+
+  /* ============================ BADGE KONDISI ============================ */
+  function badgeClassFor(value) {
+    const low = String(value || '').toLowerCase();
+    if (low.indexOf('rusak berat') !== -1 || low.indexOf('(rb)') !== -1) return 'badge-RB';
+    if (low.indexOf('rusak ringan') !== -1 || low.indexOf('(rr)') !== -1) return 'badge-RR';
+    if (low.indexOf('baik') !== -1) return 'badge-B';
+    return null;
+  }
+
+  function renderCellValue(header, value) {
+    if (/kondisi/i.test(header)) {
+      const cls = badgeClassFor(value);
+      if (cls && value !== undefined && value !== '') {
+        return `<span class="badge ${cls}">${String(value).replace(/</g,'&lt;')}</span>`;
+      }
+    }
+    return value !== undefined && value !== null ? String(value).replace(/</g, '&lt;') : '';
+  }
+
+  /* ============================ OPERATOR ============================ */
+  async function loadOperatorData() {
+    try {
+      opHeaders = await apiGet('operatorGetHeaders', { token: tokens.operator });
+      opColumnTypes = await apiGet('operatorGetColumnTypes', { token: tokens.operator });
+      try { guruNamesList = await apiGet('guruGetNames', { token: tokens.operator }); } catch (e) { guruNamesList = []; }
+      buildOperatorForm(opHeaders);
+      loadOperatorTable();
+    } catch (err) { handleAuthError('operator', err); }
+  }
+
+  /** Buat elemen input sesuai tipe kolom yang diatur di Admin (default: teks) */
+  function buildFieldInput(h) {
+    const cfg = opColumnTypes[h] || { type: 'teks' };
+    let el;
+    if (cfg.type === 'paragraf') {
+      el = document.createElement('textarea');
+      el.rows = 3;
+    } else if (cfg.type === 'list') {
+      el = document.createElement('select');
+      const optBlank = document.createElement('option');
+      optBlank.value = ''; optBlank.textContent = '-- Pilih --';
+      el.appendChild(optBlank);
+      (cfg.options || []).forEach(opt => {
+        const o = document.createElement('option');
+        o.value = opt; o.textContent = opt;
+        el.appendChild(o);
+      });
+    } else if (cfg.type === 'guru') {
+      el = document.createElement('select');
+      const optBlank = document.createElement('option');
+      optBlank.value = ''; optBlank.textContent = guruNamesList.length ? '-- Pilih Nama --' : '-- Belum ada data guru --';
+      el.appendChild(optBlank);
+      guruNamesList.forEach(name => {
+        const o = document.createElement('option');
+        o.value = name; o.textContent = name;
+        el.appendChild(o);
+      });
+    } else if (cfg.type === 'yatidak') {
+      el = document.createElement('select');
+      ['', 'Ya', 'Tidak'].forEach(v => {
+        const o = document.createElement('option');
+        o.value = v; o.textContent = v === '' ? '-- Pilih --' : v;
+        el.appendChild(o);
+      });
+    } else {
+      el = document.createElement('input');
+      el.type = cfg.type === 'number' ? 'number' : cfg.type === 'tanggal' ? 'date' : 'text';
+    }
+    el.dataset.field = h;
+    return el;
+  }
+
+  function buildOperatorForm(headers) {
+    const form = document.getElementById('opForm');
+    form.innerHTML = '';
+    headers.forEach(h => {
+      if (h.toLowerCase() === 'no' || h.toLowerCase().indexOf('total harga') !== -1) return;
+      const label = document.createElement('label');
+      label.textContent = h;
+      label.appendChild(buildFieldInput(h));
+      form.appendChild(label);
+    });
+    buildOperatorFilterOptions(headers);
+  }
+
+  /** Isi dropdown "Filter Kolom" pada menu pencarian Daftar Barang. */
+  function buildOperatorFilterOptions(headers) {
+    const sel = document.getElementById('opFilterColumn');
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">Semua Kolom</option>' +
+      headers.map(h => `<option value="${h.replace(/"/g, '&quot;')}">${h}</option>`).join('');
+    if (headers.indexOf(prev) !== -1) sel.value = prev;
+  }
+
+  function collectFormData() {
+    const obj = {};
+    document.querySelectorAll('#opForm input, #opForm select, #opForm textarea').forEach(el => { obj[el.dataset.field] = el.value; });
+    return obj;
+  }
+
+  async function submitOperatorForm() {
+    const errEl = document.getElementById('opFormErr');
+    errEl.textContent = '';
+    const data = collectFormData();
+    const nameField = opHeaders.find(h => h.toLowerCase().indexOf('nama barang') !== -1);
+    if (nameField && !data[nameField]) { errEl.textContent = 'Nama Barang wajib diisi.'; return; }
+    try {
+      if (opEditingRow) {
+        await apiPost('operatorUpdateItem', { token: tokens.operator, row: opEditingRow, item: data });
+      } else {
+        await apiPost('operatorAddItem', { token: tokens.operator, item: data });
+      }
+      document.getElementById('opForm').reset();
+      cancelOperatorEdit();
+      loadOperatorTable();
+    } catch (err) { handleAuthError('operator', err); }
+  }
+
+  function cancelOperatorEdit() {
+    opEditingRow = null;
+    document.getElementById('opFormTitle').textContent = 'Tambah Barang Baru';
+    document.getElementById('opCancelEdit').classList.add('hidden');
+    document.querySelectorAll('#opForm input, #opForm select, #opForm textarea').forEach(i => i.value = '');
+  }
+
+  // Menyimpan seluruh data barang (belum difilter) agar pencarian/filter
+  // bisa dilakukan langsung di browser tanpa memanggil ulang ke server.
+  let opItemsAll = [];
+
+  async function loadOperatorTable() {
+    try {
+      opItemsAll = await apiGet('operatorGetItems', { token: tokens.operator });
+      renderOperatorTable();
+    } catch (err) { handleAuthError('operator', err); }
+  }
+
+  /** Terapkan filter kolom + kata kunci pencarian pada opItemsAll. */
+  function getFilteredOperatorItems() {
+    const colEl = document.getElementById('opFilterColumn');
+    const textEl = document.getElementById('opFilterText');
+    const col = colEl ? colEl.value : '';
+    const q = textEl ? textEl.value.trim().toLowerCase() : '';
+    if (!q) return opItemsAll;
+    return opItemsAll.filter(item => {
+      if (col) return String(item[col] !== undefined ? item[col] : '').toLowerCase().indexOf(q) !== -1;
+      return opHeaders.some(h => String(item[h] !== undefined ? item[h] : '').toLowerCase().indexOf(q) !== -1);
+    });
+  }
+
+  function resetOperatorFilter() {
+    const colEl = document.getElementById('opFilterColumn');
+    const textEl = document.getElementById('opFilterText');
+    if (colEl) colEl.value = '';
+    if (textEl) textEl.value = '';
+    renderOperatorTable();
+  }
+
+  function renderOperatorTable() {
+    const items = getFilteredOperatorItems();
+    const countEl = document.getElementById('opFilterCount');
+    if (countEl) countEl.textContent = 'Menampilkan ' + items.length + ' dari ' + opItemsAll.length + ' barang';
+
+    const table = document.getElementById('opTable');
+    const thead = table.querySelector('thead');
+    const tbody = table.querySelector('tbody');
+    thead.innerHTML = ''; tbody.innerHTML = '';
+    const trh = document.createElement('tr');
+    opHeaders.forEach(h => { const th = document.createElement('th'); th.textContent = h; trh.appendChild(th); });
+    const thAction = document.createElement('th'); thAction.textContent = 'Aksi'; trh.appendChild(thAction);
+    thead.appendChild(trh);
+    items.forEach(item => {
+      const tr = document.createElement('tr');
+      opHeaders.forEach(h => { const td = document.createElement('td'); td.innerHTML = renderCellValue(h, item[h]); tr.appendChild(td); });
+      const tdAction = document.createElement('td');
+      const editBtn = document.createElement('button'); editBtn.className = 'btn btn-ghost'; editBtn.textContent = 'Edit'; editBtn.onclick = () => editOperatorRow(item);
+      const delBtn = document.createElement('button'); delBtn.className = 'btn btn-danger'; delBtn.textContent = 'Hapus'; delBtn.style.marginLeft = '6px'; delBtn.onclick = () => deleteOperatorRow(item.__row);
+      tdAction.appendChild(editBtn); tdAction.appendChild(delBtn); tr.appendChild(tdAction);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function editOperatorRow(item) {
+    opEditingRow = item.__row;
+    document.getElementById('opFormTitle').textContent = 'Edit Barang (Baris ' + item.__row + ')';
+    document.getElementById('opCancelEdit').classList.remove('hidden');
+    document.querySelectorAll('#opForm input, #opForm select, #opForm textarea').forEach(el => { el.value = item[el.dataset.field] !== undefined ? item[el.dataset.field] : ''; });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function deleteOperatorRow(rowNumber) {
+    if (!confirm('Hapus data ini?')) return;
+    try { await apiPost('operatorDeleteItem', { token: tokens.operator, row: rowNumber }); loadOperatorTable(); }
+    catch (err) { handleAuthError('operator', err); }
+  }
+
+  /* ============================ ADMIN ============================ */
+  function switchAdminSub(name) {
+    document.querySelectorAll('.subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === name));
+    document.querySelectorAll('.subtab-panel').forEach(p => p.classList.toggle('active', p.id === 'adminsub-' + name));
+  }
+
+  async function loadAdminData() {
+    // Bagian struktur kolom & data mentah adalah inti panel Admin: jika ini
+    // gagal (token tidak valid/kedaluwarsa), memang wajib logout & login ulang.
+    try {
+      const headers = await apiGet('adminGetHeaders', { token: tokens.admin });
+      const types = await apiGet('adminGetColumnTypes', { token: tokens.admin });
+      adminColumnConfig = headers.map(h => {
+        const cfg = types[h] || { type: 'teks' };
+        return { name: h, type: cfg.type || 'teks', options: cfg.options ? cfg.options.slice() : [] };
+      });
+      renderColumnList();
+      const allData = await apiGet('adminGetAllData', { token: tokens.admin });
+      renderAdminTable(allData);
+    } catch (err) { handleAuthError('admin', err); return; }
+
+    // Identitas Sekolah & Data Guru dimuat terpisah: jika backend Apps Script
+    // yang ter-deploy belum berisi endpoint terbaru ("Aksi tidak dikenal"),
+    // jangan sampai seluruh panel Admin ikut logout — cukup tampilkan
+    // peringatan pada bagian yang bersangkutan.
+    try {
+      identitas = await apiGet('adminGetIdentitas', { token: tokens.admin });
+      fillIdentitasForm();
+      clearBackendWarning('adminsub-identitas');
+    } catch (err) {
+      showBackendWarning('adminsub-identitas', err);
+    }
+
+    try {
+      const guruData = await apiGet('adminGetGuru', { token: tokens.admin });
+      guruHeaders = guruData.headers;
+      guruItems = guruData.items;
+      buildGuruForm();
+      renderGuruTable();
+      clearBackendWarning('adminsub-guru');
+    } catch (err) {
+      showBackendWarning('adminsub-guru', err);
+    }
+  }
+
+  /** Tampilkan peringatan bila endpoint backend belum tersedia (Code.gs ter-deploy belum yang terbaru). */
+  function showBackendWarning(subtabId, err) {
+    clearBackendWarning(subtabId);
+    const panel = document.getElementById(subtabId);
+    const banner = document.createElement('div');
+    banner.className = 'backend-warning';
+    banner.id = subtabId + '-warning';
+    banner.innerHTML = '⚠️ Data ini belum bisa dimuat/disimpan ke Google Sheet (' + String(err.message || err).replace(/</g, '&lt;') +
+      '). Kemungkinan besar skrip <code>Code.gs</code> yang ter-deploy di Apps Script belum versi terbaru — buka Apps Script, tempel ulang isi <code>Code.gs</code> ini, lalu <b>Deploy ▸ Kelola Deployment ▸ Edit (✏️) ▸ Versi Baru ▸ Deploy</b>.';
+    panel.insertBefore(banner, panel.firstChild);
+  }
+
+  function clearBackendWarning(subtabId) {
+    const el = document.getElementById(subtabId + '-warning');
+    if (el) el.remove();
+  }
+
+  function renderColumnList() {
+    const list = document.getElementById('adminColumnList');
+    list.innerHTML = '';
+    adminColumnConfig.forEach((col, idx) => {
+      const item = document.createElement('div');
+      item.className = 'column-item';
+
+      const row = document.createElement('div');
+      row.className = 'column-row';
+      row.innerHTML = `
+        <span class="col-handle">☰</span>
+        <input type="text" value="${String(col.name).replace(/"/g, '&quot;')}" onchange="adminColumnConfig[${idx}].name=this.value; persistColumnConfig(true);">
+        <select class="type-select" onchange="onColumnTypeChange(${idx}, this.value)"></select>
+        <button class="btn btn-ghost" onclick="moveColumn(${idx}, -1)">↑</button>
+        <button class="btn btn-ghost" onclick="moveColumn(${idx}, 1)">↓</button>
+        <button class="btn btn-danger" onclick="deleteColumn(${idx})">Hapus</button>
+      `;
+      item.appendChild(row);
+
+      const select = row.querySelector('.type-select');
+      Object.keys(TYPE_LABELS).forEach(t => {
+        const o = document.createElement('option');
+        o.value = t; o.textContent = TYPE_LABELS[t];
+        if (t === col.type) o.selected = true;
+        select.appendChild(o);
+      });
+
+      if (col.type === 'list') {
+        item.appendChild(buildListOptionsEditor(idx));
+      } else if (col.type === 'guru') {
+        const note = document.createElement('p');
+        note.className = 'type-note';
+        note.textContent = 'Pilihan menu diambil otomatis dari data pada tab "Data Guru & Pegawai".';
+        item.appendChild(note);
+      }
+
+      list.appendChild(item);
+    });
+  }
+
+  function buildListOptionsEditor(idx) {
+    const wrap = document.createElement('div');
+    wrap.className = 'list-options-editor';
+
+    const label = document.createElement('span');
+    label.className = 'muted';
+    label.textContent = 'Pilihan:';
+    wrap.appendChild(label);
+
+    (adminColumnConfig[idx].options || []).forEach((opt, optIdx) => {
+      const chip = document.createElement('span');
+      chip.className = 'option-chip';
+      chip.innerHTML = `${opt.replace(/</g, '&lt;')} <span class="chip-remove" onclick="removeListOption(${idx}, ${optIdx})">✕</span>`;
+      wrap.appendChild(chip);
+    });
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = 'Tambah pilihan...';
+    input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addListOption(idx, input.value); } };
+    wrap.appendChild(input);
+
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-ghost';
+    btn.textContent = '+ Tambah';
+    btn.onclick = () => addListOption(idx, input.value);
+    wrap.appendChild(btn);
+
+    return wrap;
+  }
+
+  function onColumnTypeChange(idx, newType) {
+    adminColumnConfig[idx].type = newType;
+    if (newType === 'list' && !adminColumnConfig[idx].options) adminColumnConfig[idx].options = [];
+    renderColumnList();
+    persistColumnConfig(true);
+  }
+
+  function addListOption(idx, value) {
+    value = (value || '').trim();
+    if (!value) return;
+    if (!adminColumnConfig[idx].options) adminColumnConfig[idx].options = [];
+    adminColumnConfig[idx].options.push(value);
+    renderColumnList();
+    persistColumnConfig(true);
+  }
+
+  function removeListOption(idx, optIdx) {
+    adminColumnConfig[idx].options.splice(optIdx, 1);
+    renderColumnList();
+    persistColumnConfig(true);
+  }
+
+  function moveColumn(idx, dir) {
+    const newIdx = idx + dir;
+    if (newIdx < 0 || newIdx >= adminColumnConfig.length) return;
+    const tmp = adminColumnConfig[idx];
+    adminColumnConfig[idx] = adminColumnConfig[newIdx];
+    adminColumnConfig[newIdx] = tmp;
+    renderColumnList();
+    persistColumnConfig(true);
+  }
+
+  /**
+   * Simpan konfigurasi kolom (nama/urutan/tipe/pilihan menu) ke Google Sheet.
+   * silent=true dipakai untuk auto-save setiap kali ada perubahan (tanpa popup),
+   * silent=false dipakai saat tombol "Simpan Perubahan" ditekan manual (dengan popup + validasi nama).
+   */
+  async function persistColumnConfig(silent) {
+    const errEl = document.getElementById('adminColErr');
+    errEl.textContent = '';
+
+    if (!silent) {
+      const nameInputs = document.querySelectorAll('#adminColumnList .column-row input[type="text"]');
+      nameInputs.forEach((inp, i) => { adminColumnConfig[i].name = inp.value.trim(); });
+      const names = adminColumnConfig.map(c => c.name);
+      if (names.some(n => !n)) { errEl.textContent = 'Nama kolom tidak boleh kosong.'; return; }
+      if (new Set(names).size !== names.length) { errEl.textContent = 'Nama kolom tidak boleh duplikat.'; return; }
+    }
+
+    try {
+      await apiPost('adminSaveColumnConfig', { token: tokens.admin, columns: adminColumnConfig });
+      const hint = document.getElementById('adminColSaveHint');
+      if (hint) { hint.textContent = '✅ Tersimpan ke Google Sheet'; setTimeout(() => { hint.textContent = ''; }, 2000); }
+      if (!silent) { loadAdminData(); alert('Perubahan kolom disimpan ke Google Sheet.'); }
+    } catch (err) {
+      if (isAuthError(err)) { handleAuthError('admin', err); }
+      else { errEl.textContent = 'Gagal menyimpan ke Google Sheet: ' + err.message; }
+    }
+  }
+
+  async function saveColumnOrder() {
+    await persistColumnConfig(false);
+  }
+
+  async function addColumn() {
+    const nameInput = document.getElementById('newColumnName');
+    const name = nameInput.value.trim();
+    if (!name) return;
+    try { await apiPost('adminAddColumn', { token: tokens.admin, name: name }); nameInput.value = ''; loadAdminData(); }
+    catch (err) {
+      if (isAuthError(err)) { handleAuthError('admin', err); }
+      else { document.getElementById('adminColErr').textContent = 'Gagal menambah kolom: ' + err.message; }
+    }
+  }
+
+  async function deleteColumn(idx) {
+    const name = adminColumnConfig[idx].name;
+    if (!confirm('Hapus kolom "' + name + '"? Semua data di kolom ini akan hilang.')) return;
+    try { await apiPost('adminDeleteColumn', { token: tokens.admin, name: name }); loadAdminData(); }
+    catch (err) {
+      if (isAuthError(err)) { handleAuthError('admin', err); }
+      else { document.getElementById('adminColErr').textContent = 'Gagal menghapus kolom: ' + err.message; }
+    }
+  }
+
+  async function changeRolePassword() {
+    const role = document.getElementById('pwRoleSelect').value;
+    const newPw = document.getElementById('newRolePassword').value;
+    const okEl = document.getElementById('adminPwOk');
+    if (!newPw) return;
+    try {
+      await apiPost('adminChangePassword', { token: tokens.admin, role: role, newPassword: newPw });
+      okEl.textContent = 'Password ' + role + ' berhasil diubah.';
+      document.getElementById('newRolePassword').value = '';
+    } catch (err) { handleAuthError('admin', err); }
+  }
+
+  function renderAdminTable(data) {
+    const table = document.getElementById('adminTable');
+    const thead = table.querySelector('thead');
+    const tbody = table.querySelector('tbody');
+    thead.innerHTML = ''; tbody.innerHTML = '';
+    const trh = document.createElement('tr');
+    data.headers.forEach(h => { const th = document.createElement('th'); th.textContent = h; trh.appendChild(th); });
+    thead.appendChild(trh);
+    data.items.forEach(item => {
+      const tr = document.createElement('tr');
+      data.headers.forEach(h => { const td = document.createElement('td'); td.innerHTML = renderCellValue(h, item[h]); tr.appendChild(td); });
+      tbody.appendChild(tr);
+    });
+  }
+
+  /* ============================ DATA GURU & PEGAWAI ============================ */
+  function buildGuruForm() {
+    const form = document.getElementById('guruForm');
+    form.innerHTML = '';
+    guruHeaders.forEach(h => {
+      if (h.toLowerCase() === 'no') return;
+      const label = document.createElement('label');
+      label.textContent = h;
+      let el;
+      if (h === 'Status Kepegawaian') {
+        el = document.createElement('select');
+        ['', 'PNS', 'PPPK', 'Honorer', 'GTT', 'PTT'].forEach(v => {
+          const o = document.createElement('option');
+          o.value = v; o.textContent = v === '' ? '-- Pilih --' : v;
+          el.appendChild(o);
+        });
+      } else if (h === 'Alamat') {
+        el = document.createElement('textarea'); el.rows = 2;
+      } else {
+        el = document.createElement('input'); el.type = 'text';
+      }
+      el.dataset.field = h;
+      label.appendChild(el);
+      form.appendChild(label);
+    });
+  }
+
+  function collectGuruFormData() {
+    const obj = {};
+    document.querySelectorAll('#guruForm input, #guruForm select, #guruForm textarea').forEach(el => { obj[el.dataset.field] = el.value; });
+    return obj;
+  }
+
+  async function submitGuruForm() {
+    const errEl = document.getElementById('guruFormErr');
+    errEl.textContent = '';
+    const data = collectGuruFormData();
+    if (!data['Nama Lengkap']) { errEl.textContent = 'Nama Lengkap wajib diisi.'; return; }
+    try {
+      if (guruEditingRow) {
+        await apiPost('adminUpdateGuru', { token: tokens.admin, row: guruEditingRow, item: data });
+      } else {
+        await apiPost('adminAddGuru', { token: tokens.admin, item: data });
+      }
+      document.getElementById('guruForm').reset();
+      cancelGuruEdit();
+      const guruData = await apiGet('adminGetGuru', { token: tokens.admin });
+      guruHeaders = guruData.headers; guruItems = guruData.items;
+      renderGuruTable();
+      clearBackendWarning('adminsub-guru');
+    } catch (err) {
+      if (isAuthError(err)) { handleAuthError('admin', err); }
+      else { errEl.textContent = 'Gagal menyimpan ke Google Sheet: ' + err.message; }
+    }
+  }
+
+  function cancelGuruEdit() {
+    guruEditingRow = null;
+    document.getElementById('guruFormTitle').textContent = 'Tambah Guru/Pegawai';
+    document.getElementById('guruCancelEdit').classList.add('hidden');
+    document.querySelectorAll('#guruForm input, #guruForm select, #guruForm textarea').forEach(i => i.value = '');
+  }
+
+  function renderGuruTable() {
+    const table = document.getElementById('guruTable');
+    const thead = table.querySelector('thead');
+    const tbody = table.querySelector('tbody');
+    thead.innerHTML = ''; tbody.innerHTML = '';
+    const trh = document.createElement('tr');
+    guruHeaders.forEach(h => { const th = document.createElement('th'); th.textContent = h; trh.appendChild(th); });
+    const thAction = document.createElement('th'); thAction.textContent = 'Aksi'; trh.appendChild(thAction);
+    thead.appendChild(trh);
+    guruItems.forEach(item => {
+      const tr = document.createElement('tr');
+      guruHeaders.forEach(h => { const td = document.createElement('td'); td.textContent = item[h] !== undefined ? item[h] : ''; tr.appendChild(td); });
+      const tdAction = document.createElement('td');
+      const editBtn = document.createElement('button'); editBtn.className = 'btn btn-ghost'; editBtn.textContent = 'Edit'; editBtn.onclick = () => editGuruRow(item);
+      const delBtn = document.createElement('button'); delBtn.className = 'btn btn-danger'; delBtn.textContent = 'Hapus'; delBtn.style.marginLeft = '6px'; delBtn.onclick = () => deleteGuruRow(item.__row);
+      tdAction.appendChild(editBtn); tdAction.appendChild(delBtn); tr.appendChild(tdAction);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function editGuruRow(item) {
+    guruEditingRow = item.__row;
+    document.getElementById('guruFormTitle').textContent = 'Edit Guru/Pegawai (Baris ' + item.__row + ')';
+    document.getElementById('guruCancelEdit').classList.remove('hidden');
+    document.querySelectorAll('#guruForm input, #guruForm select, #guruForm textarea').forEach(el => { el.value = item[el.dataset.field] !== undefined ? item[el.dataset.field] : ''; });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function deleteGuruRow(rowNumber) {
+    if (!confirm('Hapus data guru/pegawai ini?')) return;
+    try {
+      await apiPost('adminDeleteGuru', { token: tokens.admin, row: rowNumber });
+      const guruData = await apiGet('adminGetGuru', { token: tokens.admin });
+      guruHeaders = guruData.headers; guruItems = guruData.items;
+      renderGuruTable();
+    } catch (err) {
+      if (isAuthError(err)) { handleAuthError('admin', err); }
+      else { alert('Gagal menghapus: ' + err.message); }
+    }
+  }
+
+  /* ============================ LAPORAN ============================ */
+  async function onJenisLaporanChange() {
+    const jenis = document.getElementById('jenisLaporan').value;
+    const select = document.getElementById('filterValueSelect');
+    if (jenis === 'keseluruhan') { select.classList.add('hidden'); return; }
+    try {
+      const options = await apiGet('laporanGetFilterOptions', { token: tokens.laporan, jenis: jenis });
+      select.innerHTML = '<option value="">-- Semua --</option>' + options.map(o => `<option value="${o.replace(/"/g,'&quot;')}">${o}</option>`).join('');
+      select.classList.remove('hidden');
+    } catch (err) { handleAuthError('laporan', err); }
+  }
+
+  async function buatLaporan() {
+    const jenis = document.getElementById('jenisLaporan').value;
+    const filterValue = document.getElementById('filterValueSelect').value;
+    try {
+      const data = await apiGet('laporanGetData', { token: tokens.laporan, jenis: jenis, filterValue: filterValue });
+      renderLaporan(data);
+    } catch (err) { handleAuthError('laporan', err); }
+  }
+
+  // Kolom yang dicentang untuk ditampilkan/dicetak/di-export (per nama kolom).
+  // Dipertahankan antar tampilan laporan selama nama kolomnya masih sama.
+  let selectedLaporanColumns = {};
+
+  function renderLaporan(data) {
+    window.__lastLaporan = data;
+    document.getElementById('kolomCetakCard').classList.remove('hidden');
+
+    const newSelected = {};
+    data.headers.forEach(h => {
+      newSelected[h] = selectedLaporanColumns.hasOwnProperty(h) ? selectedLaporanColumns[h] : true;
+    });
+    selectedLaporanColumns = newSelected;
+
+    renderKolomCetakList(data.headers);
+    renderLaporanTable();
+
+    const jenisText = document.getElementById('jenisLaporan').selectedOptions[0].textContent;
+    const filterVal = document.getElementById('filterValueSelect').value;
+    document.getElementById('laporanPrintSub').textContent = jenisText + (filterVal ? ' — ' + filterVal : '') + ' — Dicetak: ' + new Date().toLocaleString('id-ID');
+  }
+
+  /** Kolom yang sedang dicentang, urutannya mengikuti urutan kolom asli. */
+  function getSelectedLaporanHeaders() {
+    if (!window.__lastLaporan) return [];
+    return window.__lastLaporan.headers.filter(h => selectedLaporanColumns[h] !== false);
+  }
+
+  function renderKolomCetakList(headers) {
+    const wrap = document.getElementById('kolomCetakList');
+    wrap.innerHTML = '';
+    headers.forEach(h => {
+      const label = document.createElement('label');
+      label.className = 'colcheck-item';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = selectedLaporanColumns[h] !== false;
+      cb.onchange = () => { selectedLaporanColumns[h] = cb.checked; renderLaporanTable(); };
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(h));
+      wrap.appendChild(label);
+    });
+  }
+
+  function pilihSemuaKolomCetak(value) {
+    if (!window.__lastLaporan) return;
+    window.__lastLaporan.headers.forEach(h => { selectedLaporanColumns[h] = value; });
+    renderKolomCetakList(window.__lastLaporan.headers);
+    renderLaporanTable();
+  }
+
+  /** Render ulang tabel laporan berdasarkan kolom yang sedang dicentang saja. */
+  function renderLaporanTable() {
+    const data = window.__lastLaporan;
+    if (!data) return;
+    const headers = getSelectedLaporanHeaders();
+    const table = document.getElementById('laporanTable');
+    const thead = table.querySelector('thead');
+    const tbody = table.querySelector('tbody');
+    thead.innerHTML = ''; tbody.innerHTML = '';
+    const trh = document.createElement('tr');
+    headers.forEach(h => { const th = document.createElement('th'); th.textContent = h; trh.appendChild(th); });
+    thead.appendChild(trh);
+    data.items.forEach(item => {
+      const tr = document.createElement('tr');
+      headers.forEach(h => { const td = document.createElement('td'); td.innerHTML = renderCellValue(h, item[h]); tr.appendChild(td); });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function cetakLaporan() {
+    if (!window.__lastLaporan) { alert('Tampilkan laporan terlebih dahulu.'); return; }
+    document.getElementById('laporanPrintHead').classList.remove('hidden');
+    document.getElementById('laporanPrintFoot').classList.add('show-print');
+    document.getElementById('printFootPlaceDate').textContent = (identitas.sekolah_kabupaten || identitas.sekolah_desa || '') + ', ' + new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    // Halaman cetak/PDF diatur ke lanskap lewat CSS @media print (@page { size: landscape }).
+    window.print();
+  }
+
+  function exportCSV() {
+    const data = window.__lastLaporan;
+    if (!data) { alert('Tampilkan laporan terlebih dahulu.'); return; }
+    const headers = getSelectedLaporanHeaders();
+    if (!headers.length) { alert('Pilih minimal satu kolom untuk diexport.'); return; }
+    let csv = headers.map(csvEscape).join(',') + '\n';
+    data.items.forEach(item => { csv += headers.map(h => csvEscape(item[h])).join(',') + '\n'; });
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'laporan-inventaris-' + Date.now() + '.csv'; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  /** Export ke file Excel (.xlsx), hanya kolom yang dicentang, halaman diatur ke lanskap agar muat 1 lembar. */
+  function exportExcel() {
+    const data = window.__lastLaporan;
+    if (!data) { alert('Tampilkan laporan terlebih dahulu.'); return; }
+    const headers = getSelectedLaporanHeaders();
+    if (!headers.length) { alert('Pilih minimal satu kolom untuk diexport.'); return; }
+    if (typeof XLSX === 'undefined') { alert('Pustaka Excel gagal dimuat. Periksa koneksi internet lalu coba lagi.'); return; }
+
+    const jenisText = document.getElementById('jenisLaporan').selectedOptions[0].textContent;
+    const filterVal = document.getElementById('filterValueSelect').value;
+    const namaSekolah = identitas.sekolah_nama || 'SD Negeri 1 Raja';
+
+    const aoa = [];
+    aoa.push([namaSekolah]);
+    aoa.push(['Laporan Inventaris Barang — ' + jenisText + (filterVal ? ' — ' + filterVal : '')]);
+    aoa.push([]);
+    aoa.push(headers.slice());
+    data.items.forEach(item => {
+      aoa.push(headers.map(h => (item[h] !== undefined && item[h] !== null) ? item[h] : ''));
+    });
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols'] = headers.map(() => ({ wch: 20 }));
+    ws['!merges'] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: Math.max(0, headers.length - 1) } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: Math.max(0, headers.length - 1) } }
+    ];
+    // Atur halaman ke lanskap & muat 1 lembar lebar (didukung Excel/LibreOffice;
+    // aplikasi lain akan tetap membuka datanya dengan benar meski setting halaman diabaikan).
+    ws['!pageSetup'] = { orientation: 'landscape', fitToWidth: 1, fitToHeight: 0, scale: 100 };
+    ws['!margins'] = { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 };
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Laporan');
+    XLSX.writeFile(wb, 'laporan-inventaris-' + Date.now() + '.xlsx');
+  }
+
+  function csvEscape(val) {
+    if (val === undefined || val === null) val = '';
+    val = String(val);
+    if (val.indexOf(',') !== -1 || val.indexOf('"') !== -1 || val.indexOf('\n') !== -1) val = '"' + val.replace(/"/g, '""') + '"';
+    return val;
+  }
+</script>
+</body>
+</html>
